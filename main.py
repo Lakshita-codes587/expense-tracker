@@ -1,10 +1,11 @@
-from fastapi import FastAPI,Depends,HTTPException
+from fastapi import FastAPI,Depends,HTTPException,status
 from database import engine,get_db,SessionLocal
-from model import Base,Expense
+from model import Base,Expense,User
 from sqlalchemy import select,delete
 from sqlalchemy.orm import Session
 
-from schemas import ExpenseCreate
+
+from schemas import ExpenseCreate,ExpenseResponse,Userdetail,UserResponse
 
 app = FastAPI()
 
@@ -37,8 +38,8 @@ def get_by_id(id : int , db:Session = Depends(get_db) ):
     return {"msg": expense}
 
 
-@app.put("/update/{id}")
-def update_post(id:int, expenses: ExpenseCreate , db:Session = Depends(get_db) ):
+@app.put("/update/{id}" , response_model =  ExpenseResponse)
+def update_post(id:int, expenses: ExpenseCreate  ,db:Session = Depends(get_db) ):
     result = db.execute(select(Expense).where(Expense.id == id))
     exp = result.scalar_one_or_none()
 
@@ -53,7 +54,7 @@ def update_post(id:int, expenses: ExpenseCreate , db:Session = Depends(get_db) )
     db.commit()
     db.refresh(exp)
 
-    return {'msg':exp}
+    return exp
 
 @app.delete("/delete/{id}")
 def delete_post(id:int , db : Session = Depends(get_db)):
@@ -66,3 +67,14 @@ def delete_post(id:int , db : Session = Depends(get_db)):
     db.commit()
 
     return {"msg": "post deleted"}
+
+
+
+@app.post("/register",status_code= status.HTTP_201_CREATED , response_model= UserResponse)
+def User_register( user : Userdetail ,db : Session = Depends(get_db)):
+
+    new_user = User(**user.model_dump())
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+    return new_user
