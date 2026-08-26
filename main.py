@@ -10,6 +10,7 @@ from schemas import ExpenseCreate,ExpenseResponse,Userdetail,UserResponse
 app = FastAPI()
 
 Base.metadata.create_all(bind = engine)
+print(Base.metadata.tables.keys())
 
 @app.get("/")
 def home():
