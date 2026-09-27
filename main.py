@@ -3,12 +3,14 @@ from database import engine,get_db,SessionLocal
 from model import Base,Expense,User
 from sqlalchemy import select,delete
 from sqlalchemy.orm import Session
+from auth import router as auth_router
 
 
 from schemas import ExpenseCreate,ExpenseResponse,Userdetail,UserResponse
+from security import hash_password
 
 app = FastAPI()
-
+app.include_router(auth_router)
 Base.metadata.create_all(bind = engine)
 print(Base.metadata.tables.keys())
 
@@ -74,7 +76,10 @@ def delete_post(id:int , db : Session = Depends(get_db)):
 @app.post("/register",status_code= status.HTTP_201_CREATED , response_model= UserResponse)
 def User_register( user : Userdetail ,db : Session = Depends(get_db)):
 
-    new_user = User(**user.model_dump())
+    
+    new_user = User(email = user.email,
+    password = hash_password(user.password))
+
     db.add(new_user)
     db.commit()
     db.refresh(new_user)
