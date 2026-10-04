@@ -3,6 +3,7 @@ from database import engine,get_db,SessionLocal
 from model import Base,Expense,User
 from sqlalchemy import select,delete
 from sqlalchemy.orm import Session
+from oath2 import get_current_user
 from auth import router as auth_router
 
 
@@ -22,11 +23,12 @@ def home():
 
 
 @app.post("/create")
-def create_post(expensecreate: ExpenseCreate , db: Session = Depends(get_db)  ):
-    new_expense = Expense(title = expensecreate.title , amount = expensecreate.amount, description =expensecreate.description,category = expensecreate.category )
+def create_post(expensecreate: ExpenseCreate ,users_id: int = Depends(get_current_user), db: Session = Depends(get_db)  ):
+    new_expense = Expense(title = expensecreate.title , amount = expensecreate.amount, description =expensecreate.description,category = expensecreate.category,user_id=users_id )
     db.add(new_expense)
     db.commit()
     db.refresh(new_expense)
+    print(users_id)
     return {"msg":"expense is added"}
 
 @app.get("/get/{id}")

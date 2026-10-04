@@ -30,7 +30,7 @@ def login(user : Userdetail , db : Session = Depends(get_db)):
 
 
 
-    return {"acess_token" : token , "token_type" : "bearer"}
+    return {"access_token" : token , "token_type" : "bearer"}
 
 
 
